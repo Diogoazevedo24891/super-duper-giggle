@@ -44,7 +44,7 @@ Funções      sqrt(x), log(x) na base 10, ln(x[, base]), exp(x)
              factorial(n), comb(n, k), hypot(x, y), mean(x, y, ...)
              percent(taxa, valor), abs(x), round(x[, casas]), floor(x), ceil(x)
 Variáveis    x = 12.5   (use ponto decimal e vírgula entre argumentos)
-Equações     equacao(1, -5, 6) resolve x² - 5x + 6 = 0
+Equações     equacao(1, -5, 6) mostra a fórmula resolvente e as raízes
 Comandos     :graus, :rad, :historico, :ajuda, :sair"""
 
 
@@ -52,30 +52,43 @@ def resolver_equacao(a, b, c):
     if a == 0:
         raise ValueError("O coeficiente a tem de ser diferente de zero.")
 
-    a, b, c = (Fraction(str(valor)) for valor in (a, b, c))
+    texto_a, texto_b, texto_c = map(str, (a, b, c))
+    a, b, c = map(Fraction, (texto_a, texto_b, texto_c))
+    texto_a, texto_b, texto_c = (texto.replace("-", "−") for texto in (texto_a, texto_b, texto_c))
     delta = b * b - 4 * a * c
 
     def decimal(fracao):
         return Decimal(fracao.numerator) / Decimal(fracao.denominator)
 
     def formatar(valor):
-        return format(valor.normalize(), ".16g") if valor else "0"
+        return format(valor.normalize(), ".16g").replace("-", "−") if valor else "0"
 
     with localcontext() as contexto:
         contexto.prec = 34
+        discriminante = formatar(decimal(delta))
+        menos_b = formatar(decimal(-b))
+        denominador = formatar(decimal(2 * a))
+        passos = (
+            "Fórmula resolvente: x = (−b ± √Δ) / (2a)\n"
+            f"Δ = b² − 4ac = ({texto_b})² − 4 × ({texto_a}) × ({texto_c})"
+            f" = {discriminante}\n"
+            f"−b = −({texto_b}) = {menos_b}\n"
+            f"2a = 2 × ({texto_a}) = {denominador}\n"
+            f"x = ({menos_b} ± √({discriminante})) / ({denominador})\n"
+        )
         if delta == 0:
-            return f"x = {formatar(decimal(-b / (2 * a)))} (raiz dupla)"
+            return passos + f"x = {formatar(decimal(-b / (2 * a)))} (raiz dupla)"
 
         raiz_delta = decimal(abs(delta)).sqrt()
         if delta < 0:
             real = formatar(decimal(-b / (2 * a)))
             imaginaria = formatar(raiz_delta / decimal(2 * abs(a)))
-            return f"x₁ = {real} + {imaginaria}i, x₂ = {real} - {imaginaria}i"
+            return passos + f"x₁ = {real} + {imaginaria}i, x₂ = {real} − {imaginaria}i"
 
         # A segunda raiz vem do produto c/a, evitando subtrair valores próximos.
         q = -(decimal(b) + (raiz_delta if b >= 0 else -raiz_delta)) / 2
         primeira, segunda = sorted((q / decimal(a), decimal(c) / q))
-        return f"x₁ = {formatar(primeira)}, x₂ = {formatar(segunda)}"
+        return passos + f"x₁ = {formatar(primeira)}, x₂ = {formatar(segunda)}"
 
 
 class Calculadora:
@@ -102,7 +115,7 @@ class Calculadora:
                 if len(chamada.args) != 3 or chamada.keywords:
                     raise ValueError("Use equacao(a, b, c) com três coeficientes.")
                 resultado = resolver_equacao(*(self._avaliar(arg) for arg in chamada.args))
-                self.historico.append((expressao, resultado))
+                self.historico.append((expressao, resultado.splitlines()[-1]))
                 return resultado
             resultado = self._avaliar(instrucao.value)
         elif (

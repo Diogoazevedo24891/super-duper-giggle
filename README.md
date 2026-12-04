@@ -47,11 +47,22 @@ python3 calculadora.py "2^8 + log(1000)"      # 259.0
 
 Use `equacao(a, b, c)` para resolver `ax² + bx + c = 0`. O coeficiente `a` tem de ser diferente de zero.
 
+A calculadora mostra o discriminante `Δ = b² − 4ac` e a fórmula resolvente `x = (−b ± √Δ) / (2a)`. Por exemplo, em `x² − 5x + 6 = 0`, o coeficiente é `b = −5`. Ao substituir na fórmula, fica `−b = −(−5) = 5`.
+
 ```bash
-python3 calculadora.py "equacao(1, -5, 6)"  # x₁ = 2, x₂ = 3
-python3 calculadora.py "equacao(1, -2, 1)"  # x = 1 (raiz dupla)
-python3 calculadora.py "equacao(1, 0, 1)"   # x₁ = 0 + 1i, x₂ = 0 - 1i
+python3 calculadora.py "equacao(1, -5, 6)"
 ```
+
+```text
+Fórmula resolvente: x = (−b ± √Δ) / (2a)
+Δ = b² − 4ac = (−5)² − 4 × (1) × (6) = 1
+−b = −(−5) = 5
+2a = 2 × (1) = 2
+x = (5 ± √(1)) / (2)
+x₁ = 2, x₂ = 3
+```
+
+Se `Δ > 0`, há duas raízes reais. Se `Δ = 0`, há uma raiz dupla. Se `Δ < 0`, a calculadora apresenta duas raízes complexas.
 
 No modo interativo, pode usar variáveis nos coeficientes. As soluções aparecem no histórico e `ans` continua a guardar o último resultado numérico.
 
