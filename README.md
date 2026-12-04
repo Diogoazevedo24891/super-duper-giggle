@@ -59,10 +59,12 @@ Fórmula resolvente: x = (−b ± √Δ) / (2a)
 −b = −(−5) = 5
 2a = 2 × (1) = 2
 x = (5 ± √(1)) / (2)
+√Δ = √(1) = 1
+x = (5 ± 1) / (2)
 x₁ = 2, x₂ = 3
 ```
 
-Se `Δ > 0`, há duas raízes reais. Se `Δ = 0`, há uma raiz dupla. Se `Δ < 0`, a calculadora apresenta duas raízes complexas.
+O programa calcula `√Δ` e substitui-o na fórmula. O símbolo `≈` indica que o valor apresentado para a raiz quadrada foi arredondado. Se `Δ > 0`, há duas raízes reais. Se `Δ = 0`, há uma raiz dupla. Se `Δ < 0`, a raiz quadrada é imaginária e a calculadora apresenta duas raízes complexas. Por exemplo, para `equacao(1, 0, 1)`, o passo da raiz é `√Δ = √(−4) = 2i`.
 
 No modo interativo, pode usar variáveis nos coeficientes. As soluções aparecem no histórico e `ans` continua a guardar o último resultado numérico.
 

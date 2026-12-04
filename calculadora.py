@@ -68,6 +68,12 @@ def resolver_equacao(a, b, c):
         discriminante = formatar(decimal(delta))
         menos_b = formatar(decimal(-b))
         denominador = formatar(decimal(2 * a))
+        raiz_delta = decimal(abs(delta)).sqrt()
+        texto_raiz = formatar(raiz_delta)
+        raiz_exata = Fraction(texto_raiz.replace("−", "-")) ** 2 == abs(delta)
+        sinal = "=" if raiz_exata else "≈"
+        if delta < 0:
+            texto_raiz += "i"
         passos = (
             "Fórmula resolvente: x = (−b ± √Δ) / (2a)\n"
             f"Δ = b² − 4ac = ({texto_b})² − 4 × ({texto_a}) × ({texto_c})"
@@ -75,11 +81,12 @@ def resolver_equacao(a, b, c):
             f"−b = −({texto_b}) = {menos_b}\n"
             f"2a = 2 × ({texto_a}) = {denominador}\n"
             f"x = ({menos_b} ± √({discriminante})) / ({denominador})\n"
+            f"√Δ = √({discriminante}) {sinal} {texto_raiz}\n"
+            f"x {sinal} ({menos_b} ± {texto_raiz}) / ({denominador})\n"
         )
         if delta == 0:
             return passos + f"x = {formatar(decimal(-b / (2 * a)))} (raiz dupla)"
 
-        raiz_delta = decimal(abs(delta)).sqrt()
         if delta < 0:
             real = formatar(decimal(-b / (2 * a)))
             imaginaria = formatar(raiz_delta / decimal(2 * abs(a)))
