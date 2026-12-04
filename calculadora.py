@@ -6,6 +6,8 @@ import math
 import operator
 import sys
 from collections import deque
+from decimal import Decimal, localcontext
+from fractions import Fraction
 
 
 CONSTANTES = {"pi": math.pi, "e": math.e, "tau": math.tau}
@@ -42,7 +44,38 @@ Funções      sqrt(x), log(x) na base 10, ln(x[, base]), exp(x)
              factorial(n), comb(n, k), hypot(x, y), mean(x, y, ...)
              percent(taxa, valor), abs(x), round(x[, casas]), floor(x), ceil(x)
 Variáveis    x = 12.5   (use ponto decimal e vírgula entre argumentos)
+Equações     equacao(1, -5, 6) resolve x² - 5x + 6 = 0
 Comandos     :graus, :rad, :historico, :ajuda, :sair"""
+
+
+def resolver_equacao(a, b, c):
+    if a == 0:
+        raise ValueError("O coeficiente a tem de ser diferente de zero.")
+
+    a, b, c = (Fraction(str(valor)) for valor in (a, b, c))
+    delta = b * b - 4 * a * c
+
+    def decimal(fracao):
+        return Decimal(fracao.numerator) / Decimal(fracao.denominator)
+
+    def formatar(valor):
+        return format(valor.normalize(), ".16g") if valor else "0"
+
+    with localcontext() as contexto:
+        contexto.prec = 34
+        if delta == 0:
+            return f"x = {formatar(decimal(-b / (2 * a)))} (raiz dupla)"
+
+        raiz_delta = decimal(abs(delta)).sqrt()
+        if delta < 0:
+            real = formatar(decimal(-b / (2 * a)))
+            imaginaria = formatar(raiz_delta / decimal(2 * abs(a)))
+            return f"x₁ = {real} + {imaginaria}i, x₂ = {real} - {imaginaria}i"
+
+        # A segunda raiz vem do produto c/a, evitando subtrair valores próximos.
+        q = -(decimal(b) + (raiz_delta if b >= 0 else -raiz_delta)) / 2
+        primeira, segunda = sorted((q / decimal(a), decimal(c) / q))
+        return f"x₁ = {formatar(primeira)}, x₂ = {formatar(segunda)}"
 
 
 class Calculadora:
@@ -60,6 +93,17 @@ class Calculadora:
             raise ValueError("Introduza uma expressão ou atribuição.")
         instrucao = instrucoes[0]
         if isinstance(instrucao, ast.Expr):
+            chamada = instrucao.value
+            if (
+                isinstance(chamada, ast.Call)
+                and isinstance(chamada.func, ast.Name)
+                and chamada.func.id == "equacao"
+            ):
+                if len(chamada.args) != 3 or chamada.keywords:
+                    raise ValueError("Use equacao(a, b, c) com três coeficientes.")
+                resultado = resolver_equacao(*(self._avaliar(arg) for arg in chamada.args))
+                self.historico.append((expressao, resultado))
+                return resultado
             resultado = self._avaliar(instrucao.value)
         elif (
             isinstance(instrucao, ast.Assign)
