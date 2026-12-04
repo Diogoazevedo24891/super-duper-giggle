@@ -4,7 +4,7 @@ Calculadora de terminal para avaliar expressões com números reais e resolver e
 
 ## Como começar
 
-Precisa de Python 3.8 ou mais recente. A calculadora usa apenas a biblioteca padrão do Python.
+Precisa de Python 3.15  A calculadora usa apenas a biblioteca padrão do Python.
 
 ```bash
 git clone https://github.com/Diogoazevedo24891/super-duper-giggle.git
